@@ -379,6 +379,23 @@ Rex reads the host, which holds an SSH token, so InstaADE starts only the real R
 
 Rex has no idle probe. Its agents run in terminals of the Rex server on the sandbox, so the sandbox sleeps by its terminals and CPU, as with Herdr. A Rex that stays connected, with idle sessions, does not keep the sandbox awake.
 
+## Orchestrator (macOS)
+
+Orchestrator runs its agents in a daemon, and its desktop app connects to daemons on other machines as remote hosts. A remote host is added once in the app, with its address and a one-time pairing code. So InstaADE installs the daemon on the sandbox, makes a pairing code and opens the app with both filled in:
+
+1. **Install Orchestrator** wakes the sandbox. When the sandbox has no `~/.local/bin/ao`, InstaADE runs Orchestrator's self-hosted installer, `scripts/bootstrap-self-hosted.sh` from `OrchestratorInc/agent-orchestrator`, with `--lan`. It installs the stable `ao` in `~/.local/bin` and runs the daemon as the systemd user unit `ao-self-hosted.service`, with lingering on, so it starts after a reboot. The download stops after 60 seconds and the installer after 15 minutes. A failure shows the installer's last lines, without any pairing code or password, and one line that says which step failed.
+2. It starts the daemon and turns on its remote listener on port 3011 (`ao remote on --lan-only`, or `ao remote-host enable` in older releases). It waits up to 60 seconds for the listener to answer, then reads `ao version`, and the sandbox gets `orchestrator` in its mark.
+3. InstaADE runs `ao remote pair` (`ao remote-host pair` in older releases), which makes a pairing code for one device, good for 10 minutes. It reads only the `Pairing code:` line. InstaADE publishes port 3011 on the sandbox's HTTPS address.
+4. It opens `ao-app://remote-hosts/add?address=<https address>&code=<code>`. Orchestrator opens **Settings** → **Remote hosts** with the name, address and code filled in. Check them and click **Add host**. Orchestrator never adds a host from a link by itself, and fills in the form only while you are signed in.
+
+**Open in Orchestrator** and **Reconnect** run the setup again, which installs nothing while `ao` is there and keeps a running daemon and its agents, and then make a new pairing code. Orchestrator keeps a host it added, so you can close the filled-in form when the sandbox is listed already. InstaADE never marks a sandbox paired for Orchestrator, and it has no **Pair again** or **Reinstall**.
+
+InstaADE finds Orchestrator as `Agent Orchestrator.app` in `/Applications` or `~/Applications`. Its bundle identifier must be `dev.agent-orchestrator.desktop`, and `codesign` must find it signed with Orchestrator's Developer ID (team `X9LNSP8MC2`). The Windows app is not signed, so InstaADE lists Orchestrator on macOS only. The link holds a pairing code, not an SSH token, and only an app that claims `ao-app` opens it. Orchestrator 0.15.10 and older do not know the link: update to a release with it.
+
+### Orchestrator's activity probe
+
+The setup installs `src-tauri/assets/orchestrator-probe`. It runs `ao session ls --json -a` with a 4 second limit, and says busy while a session that has not ended has an activity state other than `idle`, `waiting_input`, `blocked` or `exited`, so the sandbox stays awake while an agent works and sleeps while agents wait on you. When `ao` is missing or its daemon does not answer, it says idle, and instabox goes by the sandbox's terminals and CPU.
+
 ## Several ADEs on one sandbox
 
 A sandbox can have several ADEs, and its details list each one with **Open**. The sandbox's metadata records which ADEs it has, in a form older releases (named Instabox) still read. [ADEs and the sandbox mark](../DEVELOPMENT.md#ades-and-the-sandbox-mark) has the rules.

@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+# instabox activity probe for Orchestrator (the instabox idle-suspend contract).
+# instabox-guest-agent runs it as the machine user (UID 1000) with a 5 s timeout and reads one
+# JSON line: {"busy": bool, "reason": "..."}.
+# A failure or a timeout counts as idle on the server, which then goes by tty and cpu.
+#
+# Orchestrator's daemon (the ao-self-hosted user service) runs its agents in sessions, and keeps
+# working after the desktop app disconnects. This asks it with its own CLI,
+# `ao session ls --json -a`: each session has activity.state, which is active while the agent
+# works, idle, waiting_input or blocked while it waits on a person, and exited once it ended.
+import json
+import os
+import pwd
+import subprocess
+
+# Activity states that let the sandbox sleep. Every other state ("active", and any new one)
+# keeps it awake.
+IDLE_STATES = ("idle", "waiting_input", "blocked", "exited")
+# The probe answers within this long, inside the guest's 5 s.
+BUDGET = 4.0
+
+
+def say(busy, reason):
+    print(json.dumps({"busy": busy, "reason": reason}))
+
+
+def plural(n, word):
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def main():
+    home = os.environ.get("HOME") or pwd.getpwuid(os.getuid()).pw_dir
+    ao = os.path.join(home, ".local", "bin", "ao")
+    if not os.access(ao, os.X_OK):
+        say(False, "Orchestrator is not installed")
+        return
+    env = {"HOME": home, "PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8"}
+    try:
+        out = subprocess.run(
+            [ao, "session", "ls", "--json", "-a"],
+            capture_output=True,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            timeout=BUDGET,
+            check=True,
+        ).stdout
+        sessions = json.loads(out).get("sessions") or []
+    except subprocess.TimeoutExpired:
+        say(False, "Orchestrator did not answer in time")
+        return
+    except (OSError, subprocess.CalledProcessError, ValueError, AttributeError):
+        say(False, "Orchestrator's daemon does not answer")
+        return
+    working = 0
+    for s in sessions:
+        if not isinstance(s, dict) or s.get("isTerminated"):
+            continue
+        activity = s.get("activity")
+        state = activity.get("state") if isinstance(activity, dict) else None
+        # A session with no activity signal yet says nothing either way.
+        if state is not None and state not in IDLE_STATES:
+            working += 1
+    if working:
+        say(True, f"{plural(working, 'Orchestrator session')} working")
+    else:
+        say(False, f"no Orchestrator session working ({plural(len(sessions), 'session')})")
+
+
+main()

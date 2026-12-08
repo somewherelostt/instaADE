@@ -5,7 +5,7 @@
 
   <h1>InstaADE</h1>
 
-  <p>Run your ADE (agentic development environment) on an instabox sandbox, from your menu bar or system tray.<br>Works with T3 Code, cmux, Orca, Paradev, Paseo, Herdr, Amp and Rex.</p>
+  <p>Run your ADE (agentic development environment) on an instabox sandbox, from your menu bar or system tray.<br>Works with T3 Code, cmux, Orca, Paradev, Paseo, Herdr, Amp, Rex and Orchestrator.</p>
 
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
@@ -85,6 +85,10 @@ Every **Open in** wakes the sandbox first.
   - Installs Rex's server on the sandbox, adds it as an SSH host, copies its address and starts Rex.
   - First time: in Rex, open **Settings** → **Remote Hosts** → **Add Remote Host…**, paste the address as the URL and click **Add**.
   - With **Remote Control** on in Rex (**Settings** → **General**), Open in Rex goes straight to the sandbox's session.
+- **[Orchestrator](docs/ades.md#orchestrator-macos)** · macOS
+  - Installs Orchestrator on the sandbox, makes a pairing code and opens Orchestrator with the sandbox filled in under **Settings** → **Remote hosts**.
+  - Check the name and address, then click **Add host**. You need to be signed in to Orchestrator.
+  - Agents keep running on the sandbox when Orchestrator on your Mac closes, and the sandbox stays awake while one works.
 
 > [!NOTE]
 > If a sandbox stays awake while cmux, Orca, Paseo or T3 Code is open, update InstaADE to 0.1.14 or later, then open the sandbox from InstaADE again.

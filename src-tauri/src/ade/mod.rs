@@ -7,6 +7,7 @@ pub mod cmux;
 pub mod herdr;
 pub mod herdr_desktop;
 pub mod orca;
+pub mod orchestrator;
 pub mod paradev;
 pub mod paseo;
 pub mod rex;
@@ -31,6 +32,7 @@ pub const ALL: &[Ade] = &[
     Ade::Herdr,
     Ade::Amp,
     Ade::Rex,
+    Ade::Orchestrator,
 ];
 
 /// Exit code of every ADE's setup script when the ADE is busy and its update waits.
@@ -39,7 +41,7 @@ pub const SETUP_EXIT_BUSY: i32 = 3;
 /// Where an ADE's setup puts its idle probe. instabox-guest-agent runs every file here.
 pub const ACTIVITY_DIR: &str = "/usr/local/lib/instabox/activity.d";
 
-/// An ADE. Its id (`t3`, `cmux`, `orca`, `paradev`, `paseo`, `herdr`, `amp`, `rex`) is its JSON form and an entry of a connected sandbox's mark.
+/// An ADE. Its id (`t3`, `cmux`, `orca`, `paradev`, `paseo`, `herdr`, `amp`, `rex`, `orchestrator`) is its JSON form and an entry of a connected sandbox's mark.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Ade {
@@ -52,6 +54,7 @@ pub enum Ade {
     Herdr,
     Amp,
     Rex,
+    Orchestrator,
 }
 
 /// A platform the desktop side of an ADE runs on.
@@ -446,6 +449,7 @@ impl Ade {
             Ade::Herdr => herdr::ID,
             Ade::Amp => amp::ID,
             Ade::Rex => rex::ID,
+            Ade::Orchestrator => orchestrator::ID,
         }
     }
 
@@ -460,6 +464,7 @@ impl Ade {
             Ade::Herdr => herdr::NAME,
             Ade::Amp => amp::NAME,
             Ade::Rex => rex::NAME,
+            Ade::Orchestrator => orchestrator::NAME,
         }
     }
 
@@ -474,6 +479,7 @@ impl Ade {
             Ade::Herdr => herdr::SHORT_NAME,
             Ade::Amp => amp::SHORT_NAME,
             Ade::Rex => rex::SHORT_NAME,
+            Ade::Orchestrator => orchestrator::SHORT_NAME,
         }
     }
 
@@ -487,6 +493,7 @@ impl Ade {
             Ade::Herdr => herdr::PLATFORMS,
             Ade::Amp => amp::PLATFORMS,
             Ade::Rex => rex::PLATFORMS,
+            Ade::Orchestrator => orchestrator::PLATFORMS,
         }
     }
 
@@ -508,6 +515,7 @@ impl Ade {
             Ade::Herdr => herdr::DOWNLOAD_URL,
             Ade::Amp => amp::DOWNLOAD_URL,
             Ade::Rex => rex::DOWNLOAD_URL,
+            Ade::Orchestrator => orchestrator::DOWNLOAD_URL,
         }
     }
 
@@ -522,6 +530,7 @@ impl Ade {
             Ade::Herdr => herdr::URL_SCHEME,
             Ade::Amp => amp::URL_SCHEME,
             Ade::Rex => rex::URL_SCHEME,
+            Ade::Orchestrator => orchestrator::URL_SCHEME,
         }
     }
 
@@ -539,6 +548,7 @@ impl Ade {
             Ade::Herdr => herdr::locate(),
             Ade::Amp => amp::locate(),
             Ade::Rex => rex::locate(),
+            Ade::Orchestrator => orchestrator::locate(),
         }
     }
 
@@ -554,6 +564,7 @@ impl Ade {
             Ade::Herdr => herdr::version(path),
             Ade::Amp => amp::version(path),
             Ade::Rex => rex::version(path),
+            Ade::Orchestrator => orchestrator::version(path),
         }
     }
 
@@ -577,6 +588,7 @@ impl Ade {
             Ade::Herdr => true,
             Ade::Amp => true,
             Ade::Rex => rex::verify(path),
+            Ade::Orchestrator => orchestrator::verify(path),
         }
     }
 
@@ -609,6 +621,7 @@ impl Ade {
             Ade::Herdr => herdr::parse_version(out),
             Ade::Amp => amp::parse_version(out),
             Ade::Rex => None,
+            Ade::Orchestrator => None,
         }
     }
 
@@ -624,6 +637,7 @@ impl Ade {
             Ade::Herdr => false,
             Ade::Amp => false,
             Ade::Rex => false,
+            Ade::Orchestrator => false,
         }
     }
 
@@ -643,6 +657,7 @@ impl Ade {
             Ade::Herdr => Some(herdr::VERSION_SCRIPT),
             Ade::Amp => Some(amp::VERSION_SCRIPT),
             Ade::Rex => None,
+            Ade::Orchestrator => None,
         }
     }
 
@@ -664,6 +679,7 @@ impl Ade {
             Ade::Herdr => herdr::SETUP_SCRIPT.to_string(),
             Ade::Amp => amp::SETUP_SCRIPT.to_string(),
             Ade::Rex => rex::setup_script(version),
+            Ade::Orchestrator => orchestrator::setup_script(),
         }
     }
 
@@ -681,6 +697,7 @@ impl Ade {
             Ade::Herdr => None,
             Ade::Amp => None,
             Ade::Rex => None,
+            Ade::Orchestrator => None,
         }
     }
 
@@ -696,6 +713,7 @@ impl Ade {
             Ade::Herdr => true,
             Ade::Amp => true,
             Ade::Rex => true,
+            Ade::Orchestrator => true,
         }
     }
 
@@ -711,6 +729,7 @@ impl Ade {
             Ade::Herdr => false,
             Ade::Amp => false,
             Ade::Rex => false,
+            Ade::Orchestrator => false,
         }
     }
 
@@ -725,6 +744,7 @@ impl Ade {
             Ade::Herdr => None,
             Ade::Amp => None,
             Ade::Rex => None,
+            Ade::Orchestrator => None,
         }
     }
 
@@ -740,6 +760,7 @@ impl Ade {
             Ade::Herdr => None,
             Ade::Amp => None,
             Ade::Rex => None,
+            Ade::Orchestrator => Some(orchestrator::PROBE),
         }
     }
 
@@ -756,6 +777,7 @@ impl Ade {
             Ade::Herdr => None,
             Ade::Amp => None,
             Ade::Rex => None,
+            Ade::Orchestrator => None,
         }
     }
 
@@ -772,6 +794,7 @@ impl Ade {
             Ade::Herdr => true,
             Ade::Amp => false,
             Ade::Rex => true,
+            Ade::Orchestrator => false,
         }
     }
 
@@ -791,6 +814,7 @@ impl Ade {
             Ade::Herdr => Open::Terminal(herdr::TERMINAL),
             Ade::Amp => Open::Terminal(amp::TERMINAL),
             Ade::Rex => Open::SshHost(rex::SSH_HOST),
+            Ade::Orchestrator => Open::Pair(orchestrator::PAIRING),
         }
     }
 
@@ -810,6 +834,7 @@ impl Ade {
             Ade::Herdr => Some(Kind::Ordinary),
             Ade::Amp => Some(Kind::Ordinary),
             Ade::Rex => Some(Kind::Background),
+            Ade::Orchestrator => None,
         }
     }
 
@@ -923,7 +948,8 @@ mod tests {
                 Ade::Paseo,
                 Ade::Herdr,
                 Ade::Amp,
-                Ade::Rex
+                Ade::Rex,
+                Ade::Orchestrator
             ]
         );
         assert_eq!(Ade::default(), Ade::T3);
@@ -935,6 +961,7 @@ mod tests {
         assert_eq!(Ade::from_id("herdr"), Some(Ade::Herdr));
         assert_eq!(Ade::from_id("amp"), Some(Ade::Amp));
         assert_eq!(Ade::from_id("rex"), Some(Ade::Rex));
+        assert_eq!(Ade::from_id("orchestrator"), Some(Ade::Orchestrator));
         assert_eq!(Ade::from_id("superset"), None, "one entry, by its new name");
         assert_eq!(Ade::from_id("other"), None);
         assert_eq!(Ade::from_id(""), None);
@@ -1301,6 +1328,7 @@ mod tests {
             if rex::this_mac_runs_rex() {
                 all.push(Ade::Rex);
             }
+            all.push(Ade::Orchestrator);
             assert_eq!(local(), all);
         }
         if cfg!(windows) {
@@ -1490,7 +1518,7 @@ mod tests {
             of(Some(Kind::Ordinary)),
             [Ade::Paradev, Ade::Herdr, Ade::Amp]
         );
-        assert_eq!(of(None), [Ade::T3]);
+        assert_eq!(of(None), [Ade::T3, Ade::Orchestrator]);
         for a in ALL {
             let want = match a.open() {
                 // The app connects by itself, from a link or a host in the SSH config.

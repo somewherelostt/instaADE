@@ -5105,10 +5105,11 @@ impl Core {
                 if out.is_ok() {
                     self.finish_claude_onboarding(ade, &c.machine_id, account);
                 }
-                // The connected set says a pairing ADE (T3) was paired from here. A link ADE
-                // (cmux) pairs nothing, so it must not add the sandbox: T3 would then count
-                // as paired here when another computer set it up.
-                if matches!(ade.open(), Open::Pair(_)) {
+                // The connected set says T3 was paired from here. A link ADE (cmux) pairs
+                // nothing, so it must not add the sandbox: T3 would then count as paired here
+                // when another computer set it up. Orchestrator pairs a new device at each Open,
+                // so it never adds it either: the set would mark T3 on the same sandbox paired.
+                if ade == Ade::T3 {
                     // After `settle_in`, which clears the error: a failed save stays visible.
                     self.remember(&c.machine_id, account).await;
                 }
@@ -7555,7 +7556,8 @@ mod tests {
                     AdeView::new(Ade::Paseo, None),
                     AdeView::new(Ade::Herdr, None),
                     AdeView::new(Ade::Amp, None),
-                    AdeView::new(Ade::Rex, None)
+                    AdeView::new(Ade::Rex, None),
+                    AdeView::new(Ade::Orchestrator, None)
                 ]
             );
         }

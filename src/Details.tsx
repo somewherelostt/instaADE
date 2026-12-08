@@ -371,7 +371,8 @@ export default function Details({ state, sandbox: s, run, mode, agents, onAgentS
             // Paradev's Reconnect checks its host again. When the host does not run, Paradev's
             // CLI sets it up, or the user does in Paradev. Paseo's runs its setup again, which
             // starts a stopped daemon; Rex's does too, for its server. Herdr's and Amp's install
-            // the ADE again when the sandbox lost it, and open it.
+            // the ADE again when the sandbox lost it, and open it. Orchestrator's runs its setup
+            // and pairs a new device.
             <div className="pair">
               <button className="btn md" disabled={BUSY.includes(s.state)} onClick={() => onConnect(s.id, ade)}>
                 Reconnect

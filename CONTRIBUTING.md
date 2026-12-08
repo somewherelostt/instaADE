@@ -25,7 +25,7 @@ An ADE fits InstaADE when it has a desktop app on macOS or Windows, or runs in a
 
 | Way | What the ADE does | Example |
 | --- | --- | --- |
-| Pair | Pairs with a server that InstaADE installs on the sandbox | T3 Code |
+| Pair | Pairs with a server that InstaADE installs on the sandbox | T3 Code, Orchestrator |
 | Link | Opens a link from InstaADE and connects to the sandbox over SSH | cmux |
 | SSH host | Reaches the sandbox through a host in `~/.ssh/config`, which it imports or you add by its address | Orca, Paseo, Rex |
 | Host | Runs the sandbox as one of its hosts, set up in the ADE | Paradev |

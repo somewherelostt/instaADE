@@ -122,6 +122,13 @@
     linear-gradient(#17121c 0%, #0e0b12 65%, #000 100%);
 }
 
+/* Orchestrator's app icon: a sky-blue mark on black. */
+.hero-atmosphere[data-theme='orchestrator'] {
+  background:
+    radial-gradient(ellipse 70% 90% at 50% -20%, #3fa9f54d 0%, #3fa9f514 45%, transparent 80%),
+    linear-gradient(#0f1418 0%, #0a0d10 65%, #000 100%);
+}
+
 .paradev-pixels {
   position: relative;
   width: 100%;

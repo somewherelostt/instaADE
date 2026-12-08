@@ -37,6 +37,7 @@ function setupText(state: AppState, mode: Mode): string | null {
   if (mode === "paradev") return `Sets the new sandbox up as a host with ${name}'s CLI, then opens a session on it. Without a signed-in CLI, you set it up in ${name}.`;
   if (mode === "paseo") return `Installs the ${name} daemon on the sandbox and opens ${name}, where you add the sandbox once.`;
   if (mode === "rex") return `Installs the ${name} server on the sandbox and opens ${name}, where you add the sandbox once.`;
+  if (mode === "orchestrator") return `Installs ${name} on the sandbox and opens ${name} with the sandbox filled in as a remote host. You click Add host.`;
   if (inTerminal(mode)) {
     // Herdr opens in Herdr Desktop when it is here.
     const app = terminalApp(state, mode);

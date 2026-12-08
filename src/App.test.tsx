@@ -2287,6 +2287,70 @@ test("a new sandbox in Rex mode says InstaADE installs the server and Rex adds t
   expect(within(rowOf("dev-1")).queryByRole("region")).toBeNull();
 });
 
+// ---- Orchestrator ----
+
+const orchestratorAde: AdeView = {
+  id: "orchestrator",
+  name: "Orchestrator",
+  shortName: "Orchestrator",
+  version: "0.15.10",
+  downloadUrl: "https://orchestrator.inc",
+  app: null,
+};
+
+test("Orchestrator in the switcher: its own entry, look and saved pick", async () => {
+  show({ ades: [t3Ade, orchestratorAde] }, [{}, { id: "b", name: "web", ades: ["orchestrator"], connected: false }]);
+  await screen.findByText("dev-1");
+  await userEvent.click(switcher());
+  const items = within(screen.getByRole("menu", { name: "Open sandboxes in" })).getAllByRole("menuitemradio");
+  expect(items.map((b) => b.textContent)).toEqual([
+    "No ADE" + "Sandboxes only, with SSH",
+    "T3 Code" + "0.1.10 on this Mac · on 1 sandbox",
+    "Orchestrator" + "0.15.10 on this Mac · on 1 sandbox",
+  ]);
+  await userEvent.click(screen.getByRole("menuitemradio", { name: /Orchestrator/ }));
+  expect(localStorage.getItem(modeKey("alex"))).toBe("orchestrator");
+  expect(popover().dataset.mode).toBe("orchestrator");
+  expect(theme()).toBe("orchestrator");
+});
+
+test("Orchestrator rows: Open and Reconnect pair again through the back end, with no T3 controls", async () => {
+  picked("orchestrator");
+  show(
+    { ades: [t3Ade, orchestratorAde] },
+    [
+      { id: "a", name: "dev-1", ades: ["t3"] },
+      // Each Open pairs a new device, so a sandbox with Orchestrator is never "connected".
+      { id: "b", name: "web", ades: ["orchestrator"], connected: false },
+    ],
+    { connect_sandbox: leaves(), open_in_t3: leaves() },
+  );
+  await screen.findByText("dev-1");
+  const connect = within(rowOf("dev-1")).getByRole("button", { name: "Connect" });
+  expect(connect.title).toBe("Connect to Orchestrator");
+  const web = within(rowOf("web"));
+  expect(web.getByRole("img", { name: "Orchestrator" })).toBeTruthy();
+  expect(web.getByText("connected")).toBeTruthy();
+  await userEvent.click(connect);
+  expect(invoke).toHaveBeenCalledWith("connect_sandbox", { id: "a", ade: "orchestrator" });
+
+  await userEvent.click(screen.getByText("web"));
+  await userEvent.click(screen.getByRole("button", { name: "Open in Orchestrator" }));
+  expect(invoke).toHaveBeenCalledWith("open_in_t3", { id: "b", ade: "orchestrator" });
+  expect(screen.queryByRole("button", { name: /Reinstall|Pair again/ })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Reconnect" }));
+  expect(invoke).toHaveBeenCalledWith("connect_sandbox", { id: "b", ade: "orchestrator" });
+});
+
+test("a new sandbox in Orchestrator mode says it installs Orchestrator and fills in the host", async () => {
+  picked("orchestrator");
+  show({ ades: [t3Ade, orchestratorAde], tier: "pro" }, [{}]);
+  await userEvent.click(await screen.findByRole("button", { name: "New sandbox" }));
+  expect(
+    screen.getByText("Installs Orchestrator on the sandbox and opens Orchestrator with the sandbox filled in as a remote host. You click Add host."),
+  ).toBeTruthy();
+});
+
 // ---- first run and the default mode ----
 
 /** The first-run picker, or nothing. */
